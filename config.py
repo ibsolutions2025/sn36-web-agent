@@ -24,8 +24,8 @@ WEBSITE_CONFIG: Dict[str, int] = {
 }
 
 # LLM Configuration
-DEFAULT_MODEL = "gpt-4o-mini"
-LLM_TEMPERATURE = 0.1  # Low temperature for deterministic behavior
+DEFAULT_MODEL = "gpt-4o"  # gpt-4o for strong reasoning on web tasks
+LLM_TEMPERATURE = 0.0  # Zero temperature for maximum determinism
 LLM_MAX_TOKENS = 4096
 
 # API Configuration
@@ -68,25 +68,16 @@ PRESERVE_ATTRS = {
     "minlength",
 }
 
-# Scoring weights
+# Scoring weights (IWA actual: 85% completion, 15% speed)
 SCORE_WEIGHTS = {
-    "task_completion": 0.70,
-    "speed": 0.10,
-    "cost": 0.20,
+    "task_completion": 0.85,
+    "speed": 0.15,
 }
 
 # Common task patterns for shortcut detection
+# ONLY login is handled by shortcuts — everything else goes to LLM for better accuracy
 TASK_PATTERNS = {
-    "login": r"(log\s*in|sign\s*in|authenticate|enter\s*credentials)",
-    "register": r"(sign\s*up|register|create\s*account|new\s*account)",
-    "search": r"(search\s+for|find|look\s+for|query)",
-    "navigate": r"(navigate\s+to|go\s+to|visit|open)",
-    "create": r"(create|add|new|make)",
-    "delete": r"(delete|remove|clear)",
-    "edit": r"(edit|change|modify|update)",
-    "submit": r"(submit|save|send|post)",
-    "filter": r"(filter|sort|order)",
-    "pagination": r"(next|previous|page)",
+    "login": r"^(log\s*in|sign\s*in)\b",
 }
 
 # Credential field patterns

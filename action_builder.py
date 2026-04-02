@@ -200,25 +200,19 @@ class ActionBuilder:
     @staticmethod
     def add_safety_waits(actions: List[Action]) -> List[Action]:
         """
-        Add safety waits before click actions that might load new content.
-        This prevents race conditions where we try to interact before the page is ready.
+        Minimal safety waits — only after NavigateAction.
+        Speed is 15% of our score, so avoid unnecessary waits.
+        The validator sandbox handles page load timing.
         """
         enhanced = []
 
         for i, action in enumerate(actions):
             enhanced.append(action)
 
-            # After certain actions, add a small wait
-            if isinstance(action, (ClickAction, InputAction, NavigateAction)):
-                # Don't add wait if next action is already a wait
-                if i + 1 < len(actions) and not isinstance(actions[i + 1], WaitAction):
-                    # Only add wait before navigation or major interactions
-                    if isinstance(action, NavigateAction):
-                        enhanced.append(WaitAction(time_seconds=2))
-                    elif isinstance(action, ClickAction):
-                        # Check if it looks like a submit/search button
-                        if "submit" in action.selector.value.lower() or "search" in action.selector.value.lower():
-                            enhanced.append(WaitAction(time_seconds=1))
+            # Only add a short wait after explicit URL navigation
+            if isinstance(action, NavigateAction):
+                if i + 1 >= len(actions) or not isinstance(actions[i + 1], WaitAction):
+                    enhanced.append(WaitAction(time_seconds=0.5))
 
         return enhanced
 

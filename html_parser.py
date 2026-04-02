@@ -168,7 +168,7 @@ class InteractiveElementExtractor:
 
         # Check for hidden attribute
         if element.get("hidden") is not None:
-            return True
+            return False
 
         # Check for aria-hidden
         if element.get("aria-hidden") == "true":
@@ -265,29 +265,41 @@ class PageAnalyzer:
 
 
 def format_elements_for_prompt(elements: List[InteractiveElement]) -> str:
-    """Format interactive elements for inclusion in LLM prompt."""
+    """Format interactive elements compactly for LLM consumption.
+    Uses a dense format to fit more elements in the context window while
+    keeping all info the LLM needs to generate correct selectors.
+    """
     if not elements:
-        return "No interactive elements found."
+        return "No interactive elements found on this page."
 
     lines = []
-    lines.append("Interactive Elements:")
-    lines.append("-" * 80)
-
     for i, elem in enumerate(elements, 1):
-        lines.append(f"{i}. {elem.tag.upper()}")
-        lines.append(f"   Selector: {elem.selector.value}")
-        if elem.text:
-            lines.append(f"   Text: {elem.text[:100]}")
-        if elem.placeholder:
-            lines.append(f"   Placeholder: {elem.placeholder}")
-        if elem.aria_label:
-            lines.append(f"   ARIA Label: {elem.aria_label}")
+        # Build a compact one-line description
+        parts = [f"[{i}]"]
+        parts.append(elem.tag.upper())
+
+        # Type info for inputs
         if elem.type:
-            lines.append(f"   Type: {elem.type}")
+            parts.append(f"type={elem.type}")
+
+        # The selector (most critical piece)
+        parts.append(f'sel="{elem.selector.value}"')
+
+        # Identifying info
+        if elem.text:
+            parts.append(f'text="{elem.text[:80]}"')
+        if elem.placeholder:
+            parts.append(f'placeholder="{elem.placeholder}"')
+        if elem.aria_label:
+            parts.append(f'aria="{elem.aria_label}"')
+        if elem.value:
+            parts.append(f'value="{elem.value[:50]}"')
         if elem.options:
-            lines.append(f"   Options: {', '.join(elem.options[:5])}")
+            opts = ", ".join(elem.options[:8])
+            parts.append(f'options=[{opts}]')
         if not elem.visible:
-            lines.append(f"   HIDDEN")
-        lines.append("")
+            parts.append("HIDDEN")
+
+        lines.append(" | ".join(parts))
 
     return "\n".join(lines)

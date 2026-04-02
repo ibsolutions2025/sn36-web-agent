@@ -15,8 +15,12 @@ logger = logging.getLogger(__name__)
 class CostTracker:
     """Track API costs for cost-aware optimization."""
 
-    # Approximate costs per million tokens (updated for GPT-4o mini)
+    # Approximate costs per million tokens
     COSTS = {
+        "gpt-4o": {
+            "input": 2.50,
+            "output": 10.00,
+        },
         "gpt-4o-mini": {
             "input": 0.15,
             "output": 0.60,

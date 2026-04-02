@@ -146,15 +146,15 @@ def format_constraints_for_prompt(constraints: List[Constraint]) -> str:
 
 
 def format_credentials_for_prompt(credentials: Dict[str, str]) -> str:
-    """Format credentials for inclusion in the LLM prompt."""
+    """Format credentials for inclusion in the LLM prompt.
+    NOTE: We do NOT mask passwords — the LLM needs the actual values
+    to type them into form fields. This runs in a sandboxed evaluation.
+    """
     if not credentials:
-        return "None"
+        return "None available"
 
     lines = []
     for key, value in credentials.items():
-        # Mask sensitive data
-        if key == "password":
-            value = "*" * len(value)
         lines.append(f"- {key}: {value}")
 
     return "\n".join(lines)
