@@ -24,10 +24,10 @@ class HTMLPruner:
             for tag in soup.find_all(element):
                 tag.decompose()
 
-        # Remove empty text nodes
+        # Remove empty text nodes (NavigableString doesn't have decompose, use extract)
         for tag in soup.find_all(string=lambda text: isinstance(text, str) and not text.strip()):
             if tag.parent and tag.parent.name not in ["pre", "code"]:
-                tag.decompose()
+                tag.extract()
 
         # Remove comments
         for comment in soup.find_all(string=lambda text: isinstance(text, str) and text.startswith("<!--")):
