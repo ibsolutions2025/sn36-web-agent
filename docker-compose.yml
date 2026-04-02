@@ -4,11 +4,11 @@ services:
   agent:
     build: .
     ports:
-      - "8000:8000"
+      - "8100:8000"
     environment:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - OPENAI_BASE_URL=${OPENAI_BASE_URL:-https://api.openai.com/v1}
-      - PORT=8000
+      - PORT=8100
       - LOG_LEVEL=INFO
     volumes:
       - ./logs:/app/logs

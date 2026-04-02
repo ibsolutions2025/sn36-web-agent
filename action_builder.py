@@ -24,6 +24,19 @@ class ActionBuilder:
     """Build and validate actions from LLM output."""
 
     @staticmethod
+    def _normalize_selector(raw) -> Optional[Dict[str, Any]]:
+        """Accept selector as dict or plain string; always return a dict."""
+        if isinstance(raw, dict):
+            return raw
+        if isinstance(raw, str) and raw.strip():
+            sel_type = "css"
+            val = raw.strip()
+            if val.startswith("//") or val.startswith("("):
+                sel_type = "xpath"
+            return {"type": sel_type, "value": val}
+        return None
+
+    @staticmethod
     def parse_llm_response(response_json: Dict[str, Any]) -> Optional[AgentResponse]:
         """
         Parse LLM response JSON and build AgentResponse.
@@ -92,7 +105,7 @@ class ActionBuilder:
     @staticmethod
     def _build_click_action(data: Dict[str, Any]) -> Optional[ClickAction]:
         """Build a ClickAction."""
-        selector_data = data.get("selector")
+        selector_data = ActionBuilder._normalize_selector(data.get("selector"))
         if not selector_data:
             return None
 
@@ -109,7 +122,7 @@ class ActionBuilder:
     @staticmethod
     def _build_input_action(data: Dict[str, Any]) -> Optional[InputAction]:
         """Build an InputAction."""
-        selector_data = data.get("selector")
+        selector_data = ActionBuilder._normalize_selector(data.get("selector"))
         value = data.get("value")
 
         if not selector_data or not value:
@@ -162,7 +175,7 @@ class ActionBuilder:
     @staticmethod
     def _build_select_action(data: Dict[str, Any]) -> Optional[SelectAction]:
         """Build a SelectAction."""
-        selector_data = data.get("selector")
+        selector_data = ActionBuilder._normalize_selector(data.get("selector"))
         value = data.get("value")
 
         if not selector_data or not value:

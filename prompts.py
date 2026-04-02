@@ -29,15 +29,28 @@ SYSTEM_PROMPT = """You are a precise web automation agent. Given a task, the cur
 
 ## Response Format
 
-Return a JSON object:
-{"actions": [{"type": "ActionType", ...}], "reasoning": "Brief explanation of your plan"}
+Return a JSON object with this EXACT structure. Every selector MUST be an object with "type" and "value" keys.
+
+{
+  "actions": [
+    {"type": "ClickAction", "selector": {"type": "css", "value": "#some-button"}},
+    {"type": "InputAction", "selector": {"type": "css", "value": "#input-field"}, "value": "text to type"},
+    {"type": "SelectAction", "selector": {"type": "css", "value": "#dropdown"}, "value": "Option Text"},
+    {"type": "NavigateAction", "url": "https://example.com/page"},
+    {"type": "WaitAction", "time_seconds": 1},
+    {"type": "ScrollAction", "direction": "down", "amount": 300}
+  ],
+  "reasoning": "Brief explanation"
+}
+
+IMPORTANT: selector must ALWAYS be {"type": "css", "value": "..."} — never a bare string.
 
 ## Common Patterns
 
-LOGIN: InputAction(username field) → InputAction(password field) → ClickAction(submit button)
-FORM FILL: InputAction(field1) → InputAction(field2) → SelectAction(dropdown) → ClickAction(save)
+LOGIN: InputAction(username field) + InputAction(password field) + ClickAction(submit)
+FORM FILL: InputAction(field1) + InputAction(field2) + SelectAction(dropdown) + ClickAction(save)
 NAVIGATION: ClickAction(menu/link) or NavigateAction(url)
-SEARCH: InputAction(search box, query) → ClickAction(search button or press Enter)
+SEARCH: InputAction(search box, query) + ClickAction(search button)
 """
 
 USER_PROMPT_TEMPLATE = """TASK: {task}
